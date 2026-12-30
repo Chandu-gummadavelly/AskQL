@@ -1,0 +1,6 @@
+[
+  ["delivery", "revenue", [[1, "Monitor", 12000], [2, "Cable", 2000]]],
+  ["delivery", "units", [[2, "Cable", 20], [1, "Monitor", 1]]],
+  ["home", "revenue", [[3, "Headphones", 6000], [4, "Charger", 4000]]],
+  ["home", "units", [[4, "Charger", 8], [3, "Headphones", 2]]]
+]
