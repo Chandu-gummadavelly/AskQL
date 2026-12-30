@@ -1,0 +1,21 @@
+.local/
+.venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local configuration and private project notes
+.env.*
+!.env.example
+/docs/
+/documentation/
+/AGENTS.md
+
+# Development tools and machine-specific settings
+.vscode/
+.idea/
+.DS_Store
