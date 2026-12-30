@@ -1,0 +1,44 @@
+name: askql
+
+x-health: &health
+  test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+  interval: 3s
+  timeout: 3s
+  retries: 25
+
+services:
+  app-db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: text2sql_app
+      POSTGRES_USER: app_admin
+      POSTGRES_PASSWORD: ${APP_ADMIN_PASSWORD:?Generate .env first}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:?Generate .env first}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - app-data:/var/lib/postgresql/data
+      - ./infra/vector.sql:/docker-entrypoint-initdb.d/01-vector.sql:ro
+      - ./infra/app.sql:/docker-entrypoint-initdb.d/02-app.sql:ro
+    healthcheck: *health
+
+  shop-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: synthetic_shop
+      POSTGRES_USER: shop_admin
+      POSTGRES_PASSWORD: ${SHOP_ADMIN_PASSWORD:?Generate .env first}
+      SHOP_READER_PASSWORD: ${SHOP_READER_PASSWORD:?Generate .env first}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - shop-data:/var/lib/postgresql/data
+      - ./fixtures/synthetic/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./fixtures/synthetic/orders.sql:/docker-entrypoint-initdb.d/02-orders.sql:ro
+      - ./fixtures/synthetic/edges.sql:/docker-entrypoint-initdb.d/03-edges.sql:ro
+      - ./infra/reader.sql:/docker-entrypoint-initdb.d/04-reader.sql:ro
+    healthcheck: *health
+
+volumes:
+  app-data:
+  shop-data:
